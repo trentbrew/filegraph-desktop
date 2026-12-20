@@ -35,13 +35,13 @@ async function main() {
   const devUrl = `http://localhost:${port}`
   const configOverride = JSON.stringify({ build: { devUrl } })
 
+  const env = { ...process.env, TAURI_VITE_PORT: String(port), TAURI_VITE_HMR_PORT: String(hmrPort) }
+  // Cursor sandboxes set CARGO_TARGET_DIR under /tmp; use the workspace target/ instead.
+  delete env.CARGO_TARGET_DIR
+
   const child = spawn('pnpm', ['tauri', 'dev', '--config', configOverride], {
     stdio: 'inherit',
-    env: {
-      ...process.env,
-      TAURI_VITE_PORT: String(port),
-      TAURI_VITE_HMR_PORT: String(hmrPort),
-    },
+    env,
   })
 
   child.on('exit', (code, signal) => {
